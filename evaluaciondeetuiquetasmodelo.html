@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camino al Pin · Práctica Escrita de Etiquetas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --burgundy: #4D1123;
+      --burgundy-deep: #310915;
+      --cream: #F4EFE6;
+      --cream-warm: #EAE0CF;
+      --paper: #FCFAF6;
+      --champagne: #CBB692;
+      --champagne-soft: #E8DCC7;
+      --gold: #A98247;
+      --walnut: #5C3A21;
+      --ink: #241619;
+      --muted: #6A5854;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(203, 182, 146, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(77, 17, 35, 0.08), transparent 44%),
+        linear-gradient(160deg, var(--cream) 0%, var(--cream-warm) 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100vh;
+        overflow: hidden;
+      }
+      .app-shell {
+        height: 100vh;
+      }
+      .main-grid {
+        height: calc(100vh - 68px);
+      }
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .site-header {
+      background: linear-gradient(100deg, var(--burgundy-deep) 0%, var(--burgundy) 58%, #5D172B 100%);
+      border-bottom: 2px solid var(--champagne);
+      box-shadow: 0 6px 20px rgba(49, 9, 21, 0.22);
+    }
+
+    .label-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F5EFE5 62%, #E9DFCF 100%);
+      border: 1px solid rgba(169, 130, 71, 0.35);
+      box-shadow: 0 12px 32px rgba(36, 22, 25, 0.08);
+    }
+
+    .label-mat {
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(203, 182, 146, 0.65);
+      box-shadow: 0 16px 38px rgba(36, 22, 25, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .label-frame {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      max-height: 100%;
+      line-height: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .label-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: transform 0.25s ease;
+    }
+
+    .label-mat:hover .label-frame img {
+      transform: scale(1.012);
+    }
+
+    @media (min-width: 1024px) {
+      .label-frame img {
+        max-height: calc(100vh - 230px);
+      }
+    }
+
+    .work-card {
+      background: var(--paper);
+      border: 1px solid rgba(169, 130, 71, 0.32);
+      box-shadow: 0 12px 32px rgba(36, 22, 25, 0.08);
+    }
+
+    .prompt-card {
+      background: linear-gradient(135deg, #F3E6E8 0%, #EFE3D2 100%);
+      border: 1px solid rgba(77, 17, 35, 0.2);
+      border-left: 5px solid var(--burgundy);
+      box-shadow: 0 5px 16px rgba(77, 17, 35, 0.08);
+    }
+
+    .btn-hint {
+      background: linear-gradient(135deg, #FFF7E8 0%, #F4E4C4 100%);
+      border: 1.5px solid #C89B54;
+      color: #4D2F0D;
+      box-shadow: 0 3px 10px rgba(169, 130, 71, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-hint:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(169, 130, 71, 0.26);
+      background: linear-gradient(135deg, #FFF3DB 0%, #EED8AC 100%);
+    }
+
+    .btn-hint:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .hint-card {
+      background: #FFFDF8;
+      border: 1px solid #DFCAA1;
+      border-left: 3px solid #B68840;
+      animation: fadeSlide 0.24s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #5C162B 0%, var(--burgundy) 55%, var(--burgundy-deep) 100%);
+      color: #FBF8F3;
+      box-shadow: 0 6px 16px rgba(77, 17, 35, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 20px rgba(77, 17, 35, 0.34);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+    }
+
+    .soft-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(92, 58, 33, 0.28) transparent;
+    }
+
+    .soft-scroll::-webkit-scrollbar { width: 6px; }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(92, 58, 33, 0.28);
+      border-radius: 9999px;
+    }
+
+    .toast-enter {
+      animation: toastIn 0.22s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .zoom-viewport {
+      overflow: hidden;
+      cursor: zoom-in;
+      touch-action: none;
+    }
+
+    .zoom-viewport img {
+      transition: transform 0.12s ease-out;
+      transform-origin: center center;
+    }
+    .btn-dictate-active {
+      background: #9B1C1C !important;
+      border-color: #9B1C1C !important;
+      color: #FFFFFF !important;
+      animation: dictatePulse 1.4s ease-in-out infinite;
+    }
+    @keyframes dictatePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(155, 28, 28, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(155, 28, 28, 0); }
+    }
+  </style>
+</head>
+<body class="app-shell flex flex-col">
+
+  <!-- Barra superior -->
+  <header class="site-header h-[68px] shrink-0 flex items-center justify-between px-4 sm:px-6 text-[#FBF8F3] z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-full border border-[#CBB692] flex items-center justify-center shrink-0 bg-[#2C0712] shadow-inner">
+        <span class="font-serif-editorial text-base font-bold text-[#DFCCA8] tracking-wide">CP</span>
+      </div>
+      <div class="min-w-0 leading-tight">
+        <div class="font-serif-editorial text-xl sm:text-2xl font-bold tracking-wide truncate">Camino al Pin</div>
+        <div class="text-[10px] sm:text-[11px] text-[#E6D7BE] tracking-[0.18em] uppercase hidden sm:block">Academia Online · Análisis de etiquetas</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div id="levelSelector" class="inline-flex items-center bg-black/25 border border-white/15 rounded-full p-0.5 gap-0.5" role="group" aria-label="Nivel de evaluación">
+        <button type="button" data-level="1" class="level-pill px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide transition">Básico</button>
+        <button type="button" data-level="2" class="level-pill px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide transition">Intermedio</button>
+        <button type="button" data-level="3" class="level-pill px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide transition">Avanzado</button>
+      </div>
+      <button type="button" id="btnHelp" title="Orientación" class="w-8 h-8 rounded-full bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm flex items-center justify-center shadow-md transition">?</button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="main-grid flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 p-3 sm:p-5 overflow-hidden">
+
+    <!-- Columna izquierda: Visor editorial de la etiqueta -->
+    <section class="lg:col-span-6 xl:col-span-6 flex flex-col min-h-[340px] lg:min-h-0">
+      <div class="label-stage rounded-2xl flex-1 flex flex-col items-center justify-between p-3.5 sm:p-4 relative overflow-hidden gap-3">
+
+        <!-- Selector Análisis 1, Análisis 2, etc. -->
+        <div class="w-full flex items-center justify-between gap-2 shrink-0">
+          <div id="caseTabs" class="flex items-center gap-1.5 overflow-x-auto min-w-0 py-0.5" aria-label="Elegir análisis"></div>
+          <span class="text-[11px] font-medium text-[#7A6656] hidden sm:inline shrink-0 tracking-wide uppercase">Lectura visual</span>
+        </div>
+
+        <!-- Marco tipo galería -->
+        <div class="flex-1 w-full flex items-center justify-center min-h-0 overflow-hidden px-1">
+          <div id="labelMat" class="label-mat">
+            <div id="labelFrame" class="label-frame">
+              <img id="labelImage" src="" alt="Etiqueta del Análisis 1" referrerpolicy="no-referrer" />
+            </div>
+          </div>
+
+          <div id="imgFallback" class="hidden text-center max-w-sm p-5 bg-white/95 rounded-2xl border border-[#CBB692] shadow-sm">
+            <p class="font-serif-editorial text-xl font-bold text-[#4D1123] mb-1">No se pudo cargar la imagen</p>
+            <p class="text-xs text-[#6A5854] mb-3">Si acabás de subirla a GitHub Pages, esperá 1 minuto y probá recargar o alterná al enlace directo.</p>
+            <button type="button" id="btnRetryImg" class="px-3.5 py-1.5 rounded-lg bg-[#4D1123] text-white text-xs font-semibold hover:bg-[#310915] transition">Probar enlace directo (Raw)</button>
+          </div>
+        </div>
+
+        <!-- Pie con botones Lupa e Información adicional (ventana emergente) -->
+        <div class="w-full flex flex-wrap items-center justify-center gap-2.5 shrink-0 pt-0.5">
+          <button type="button" id="btnZoomOpen" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#CBB692] text-[#4D1123] hover:bg-[#4D1123] hover:text-[#FBF8F3] hover:border-[#4D1123] text-xs font-semibold shadow-sm transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span>Ampliar con lupa</span>
+          </button>
+
+          <button type="button" id="btnExtraInfoOpen" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFE7D8] border border-[#C8B28E] text-[#4D1123] hover:bg-[#4D1123] hover:text-[#FBF8F3] hover:border-[#4D1123] text-xs font-bold shadow-sm transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span id="extraInfoBtnLabel">Información adicional</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Columna derecha: Práctica Escrita -->
+    <section class="lg:col-span-6 xl:col-span-6 flex flex-col min-h-0">
+      <div class="work-card rounded-2xl flex-1 flex flex-col min-h-0 overflow-hidden">
+
+        <div class="flex-1 soft-scroll p-4 flex flex-col gap-3 min-h-0">
+
+          <!-- Consigna -->
+          <div class="prompt-card p-4 rounded-xl shrink-0">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-[#8A6838] mb-1">Consigna</span>
+            <p id="writtenPrompt" class="font-serif-editorial text-[19px] sm:text-[21px] font-semibold text-[#241619] leading-snug"></p>
+          </div>
+
+          <!-- Área de escritura -->
+          <div class="flex flex-col gap-1.5 flex-1 min-h-[100px]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <label for="writtenAnswer" class="text-xs font-bold uppercase tracking-wider text-[#5C3A21]">Tu respuesta</label>
+                <span id="wordCount" class="text-[11px] font-semibold text-[#7A6656] bg-[#EFE7D8] px-2 py-0.5 rounded-full">0 palabras</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnRubricModalOpen" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#4D1123]/25 bg-[#FBF8F3] text-[#4D1123] hover:bg-[#4D1123] hover:text-[#FBF8F3] hover:border-[#4D1123] text-xs font-bold shadow-sm transition">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+                  <span>Rúbrica de evaluación</span>
+                </button>
+                <button type="button" id="btnHintsModalOpen" class="btn-hint inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold">
+                  <svg class="w-3.5 h-3.5 text-[#A0722A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+                  <span id="hintsTriggerLabel">Ayuda técnica (0/3)</span>
+                </button>
+              </div>
+            </div>
+            <textarea id="writtenAnswer" rows="5" placeholder="Redacta tu análisis en forma de párrafo coherente (evita datos aislados o enumerados), citando datos concretos de la etiqueta..." class="w-full flex-1 rounded-xl border border-[#CBB692]/90 bg-white px-4 py-3 text-sm text-[#241619] leading-relaxed shadow-inner focus:outline-none focus:ring-2 focus:ring-[#4D1123]/30 focus:border-[#4D1123] resize-none"></textarea>
+            <div class="flex items-center justify-end min-h-[16px]">
+              <span id="gradingStatus" class="text-[11px] font-semibold text-[#4D1123]"></span>
+            </div>
+          </div>
+
+          <!-- Acciones -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0 pt-0.5">
+            <button type="button" id="btnGradeWritten" class="btn-primary px-6 py-2.5 rounded-full text-sm font-bold tracking-wide inline-flex items-center gap-2">
+              <span id="btnGradeText">Evaluar tu respuesta</span>
+            </button>
+            <button type="button" id="btnDictate" class="px-4 py-2.5 rounded-full border border-[#4D1123]/30 bg-[#FBF8F3] hover:bg-[#4D1123] hover:text-[#FBF8F3] hover:border-[#4D1123] text-xs font-bold text-[#4D1123] inline-flex items-center gap-1.5 shadow-sm transition">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span id="btnDictateText">Dictar Respuesta</span>
+            </button>
+            <button type="button" id="btnSpellcheck" class="px-4 py-2.5 rounded-full border border-[#8A6838]/35 bg-[#FBF4E4] hover:bg-[#8A6838] hover:text-white hover:border-[#8A6838] text-xs font-bold text-[#6D4715] inline-flex items-center gap-1.5 shadow-sm transition">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span id="btnSpellcheckText">Revisar redacción</span>
+            </button>
+            <button type="button" id="btnClearWritten" class="px-4 py-2.5 rounded-full border border-[#5C3A21]/25 bg-white text-xs font-semibold text-[#5C3A21] hover:bg-[#EFE7D8]/60 transition">Limpiar</button>
+            <button type="button" id="btnResetWritten" class="px-4 py-2.5 rounded-full border border-[#4D1123]/20 bg-white/80 text-xs font-semibold text-[#4D1123] hover:bg-[#4D1123]/5 transition">Reiniciar</button>
+            <button type="button" id="btnShowLastGrading" class="hidden px-4 py-2.5 rounded-full border border-[#4D1123]/30 bg-[#F7EFF1] text-xs font-semibold text-[#4D1123] hover:bg-[#EFE0E4] transition">Ver última corrección</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Rúbrica de Evaluación -->
+  <div id="rubricModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 id="rubricModalTitle" class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Rúbrica de Evaluación</h2>
+          <p id="rubricModalSubtitle" class="text-[11px] text-[#E6D5B8] tracking-wide mt-1">Criterio de corrección (4 niveles)</p>
+        </div>
+        <button type="button" id="btnRubricModalClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto soft-scroll">
+        <div class="rounded-xl border border-[#CBB692]/80 overflow-hidden bg-white shadow-sm">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#EFE7D8] text-[#4D1123] border-b border-[#CBB692]/80">
+                <th class="py-3 px-4 text-[11px] font-bold uppercase tracking-[0.14em] w-36 sm:w-44">Nivel</th>
+                <th class="py-3 px-4 text-[11px] font-bold uppercase tracking-[0.14em]">Criterio</th>
+              </tr>
+            </thead>
+            <tbody id="rubricTableBody" class="divide-y divide-[#CBB692]/40 text-sm sm:text-[15px] text-[#241619] leading-relaxed"></tbody>
+          </table>
+        </div>
+        <div id="rubricWritingNote" class="mt-4 rounded-xl border border-[#DFCAA1] bg-[#FBF4E4] px-4 py-3 text-sm text-[#4A351D] leading-relaxed"></div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex items-center justify-end shrink-0">
+        <button type="button" id="btnRubricModalOk" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pistas -->
+  <div id="hintsModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <h2 id="hintsModalTitle" class="font-serif-editorial text-xl sm:text-2xl font-bold leading-none">Ayuda para tu respuesta técnica</h2>
+        <button type="button" id="btnHintsModalClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-5 sm:p-6 flex flex-col gap-4 overflow-y-auto soft-scroll" style="background: linear-gradient(135deg, #FBF4E4 0%, #F5E8CE 100%);">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" id="btnWrittenHint" class="btn-hint inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold">
+            <svg class="w-4 h-4 text-[#A0722A] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+            <span id="hintBtnLabel">Ver ayuda (1 de 3)</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <div id="hintDots" class="flex items-center gap-1.5" aria-hidden="true"></div>
+            <span id="hintCounterText" class="text-xs font-semibold text-[#7A6656]">0 / 3</span>
+          </div>
+        </div>
+
+        <div id="hintsEmptyMsg" class="p-4 rounded-xl bg-white/80 border border-[#DFCAA1] text-sm text-[#5C4426] leading-relaxed">
+          Tocá <strong>Ver ayuda</strong> cuando necesites orientación para tu respuesta técnica. Podés ir recorriendo cada guía desbloqueada con las flechas.
+        </div>
+
+        <div id="writtenHintsBox" class="hidden hint-card rounded-xl px-3.5 py-4 flex items-center gap-3 shadow-sm">
+          <button type="button" id="btnHintPrev" aria-label="Ayuda anterior" class="w-9 h-9 rounded-full shrink-0 border border-[#C8B28E] bg-white text-[#6D4715] hover:bg-[#F4E4C4] disabled:opacity-35 disabled:hover:bg-white font-bold text-xl flex items-center justify-center transition">‹</button>
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <span id="activeHintBadge" class="self-start px-2.5 py-0.5 rounded bg-[#B68840]/15 text-[#7A5316] font-bold text-[11px] uppercase tracking-wider">Ayuda 1</span>
+            <p id="activeHintText" class="text-base sm:text-lg text-[#241619] leading-relaxed"></p>
+          </div>
+          <button type="button" id="btnHintNext" aria-label="Ayuda siguiente" class="w-9 h-9 rounded-full shrink-0 border border-[#C8B28E] bg-white text-[#6D4715] hover:bg-[#F4E4C4] disabled:opacity-35 disabled:hover:bg-white font-bold text-xl flex items-center justify-center transition">›</button>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex items-center justify-end shrink-0">
+        <button type="button" id="btnHintsModalOk" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Información Adicional -->
+  <div id="extraInfoModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <h2 id="extraInfoModalTitle" class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Información adicional</h2>
+        <button type="button" id="btnExtraInfoClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto soft-scroll">
+        <div id="extraInfoModalList" class="flex flex-col gap-3"></div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex items-center justify-end shrink-0">
+        <button type="button" id="btnExtraInfoOk" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lupa / Zoom -->
+  <div id="zoomModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3 site-header text-[#FBF8F3] flex items-center justify-between gap-3">
+        <span class="font-serif-editorial text-xl font-bold">Lupa de lectura · Etiqueta real</span>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-xs">
+            <span>Zoom</span>
+            <input id="zoomRange" type="range" min="1" max="3" step="0.1" value="1.6" class="w-24 accent-[#CBB692]" />
+            <span id="zoomValue" class="w-8 text-right font-semibold">1.6×</span>
+          </label>
+          <button type="button" id="btnZoomClose" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold transition">Cerrar</button>
+        </div>
+      </div>
+      <div id="zoomViewport" class="zoom-viewport flex-1 bg-[#EFE9DD] flex items-center justify-center min-h-[300px] max-h-[76vh] p-4 relative">
+        <img id="zoomImage" src="" alt="Vista ampliada de la etiqueta" class="max-h-[70vh] max-w-full object-contain rounded shadow-lg" referrerpolicy="no-referrer" />
+      </div>
+      <div class="px-4 py-2 text-[11px] text-[#6A5854] bg-white/85 text-center border-t border-[#CBB692]/30">
+        Mové el cursor o el dedo sobre la imagen para recorrer la letra chica.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Corrección Automática (pantalla amplia y tipografía grande) -->
+  <!-- Modal Revisión de Ortografía y Puntuación -->
+  <div id="spellModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Ortografía, puntuación y gramática</h2>
+          <p id="spellStepSubtitle" class="text-[11px] text-[#E6D5B8] tracking-wide mt-1">Confirma cada corrección sugerida una por una</p>
+        </div>
+        <button type="button" id="btnSpellClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto soft-scroll flex flex-col gap-4">
+        <div id="spellChangesBox" class="rounded-xl border border-[#DFCAA1] bg-[#FBF4E4] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="spellProgressBadge" class="text-xs font-bold uppercase tracking-[0.14em] text-[#7A5316]">Sugerencia</span>
+            <span id="spellAcceptedCount" class="text-xs font-semibold text-[#5C4426]"></span>
+          </div>
+          <div id="spellCurrentCard" class="rounded-xl bg-white border border-[#DFCAA1] p-4 flex flex-col gap-3 shadow-sm"></div>
+          <div id="spellStepActions" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" id="btnSpellPrev" class="px-3.5 py-1.5 rounded-full border border-[#C8B28E] bg-white text-xs font-bold text-[#6D4715] hover:bg-[#F4E4C4] disabled:opacity-35 transition">‹ Anterior</button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnSpellSkip" class="px-4 py-2 rounded-full border border-[#5C3A21]/25 bg-white text-xs sm:text-sm font-bold text-[#5C3A21] hover:bg-[#EFE7D8]/70 transition">Omitir</button>
+              <button type="button" id="btnSpellAccept" class="btn-primary px-5 py-2 rounded-full text-xs sm:text-sm font-bold">Aceptar cambio</button>
+            </div>
+          </div>
+        </div>
+        <div class="rounded-xl border border-[#CBB692]/80 bg-white p-4 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-[0.14em] text-[#4D1123] mb-2">Vista previa de tu texto</div>
+          <p id="spellCorrectedText" class="text-sm sm:text-base text-[#241619] leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+        <button type="button" id="btnSpellCancel" class="px-5 py-2 rounded-full border border-[#5C3A21]/25 bg-white text-xs sm:text-sm font-semibold text-[#5C3A21] hover:bg-[#EFE7D8]/60 transition">Conservar original</button>
+        <button type="button" id="btnSpellApply" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed">Guardar cambios (0)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ficha Técnica (desde datos_reales) -->
+  <div id="techSheetModal" class="hidden fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 id="techSheetTitle" class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Ficha técnica de la etiqueta</h2>
+          <p class="text-[11px] text-[#E6D5B8] tracking-wide mt-1">Desbloqueada por alcanzar nivel Competente o Sobresaliente</p>
+        </div>
+        <button type="button" id="btnTechSheetClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto soft-scroll">
+        <div id="techSheetBody" class="flex flex-col gap-2.5"></div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex items-center justify-end shrink-0">
+        <button type="button" id="btnTechSheetOk" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gradingModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-6 py-4 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Resultado de tu corrección</h2>
+        <button type="button" id="btnGradingClose" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="flex-1 p-4 sm:p-6 overflow-y-auto soft-scroll">
+        <div id="gradingResult" class="rounded-2xl border p-5 sm:p-7 text-base sm:text-lg flex flex-col gap-5"></div>
+      </div>
+      <div class="px-6 py-3.5 bg-white/90 border-t border-[#CBB692]/40 flex items-center justify-end gap-2 shrink-0">
+        <button type="button" id="btnGradingOk" class="btn-primary px-7 py-2.5 rounded-full text-sm sm:text-base font-bold">Volver a mi respuesta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Orientación (?) -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FCFAF6] rounded-2xl w-[96vw] max-w-6xl h-[92vh] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-[#CBB692]">
+      <div class="px-5 py-3.5 site-header text-[#FBF8F3] flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-none">Propósito y uso de este panel</h2>
+          <p class="text-[11px] text-[#E6D5B8] tracking-wide mt-1">Entrenamiento práctico de lectura de etiquetas reales</p>
+        </div>
+        <button type="button" id="btnHelpClose" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">×</button>
+      </div>
+      <div class="p-6 sm:p-8 overflow-y-auto soft-scroll flex flex-col gap-5 text-base sm:text-lg text-[#2C1F1D] leading-relaxed">
+        <div class="rounded-xl border border-[#CBB692]/60 bg-white p-4 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#4D1123] mb-1.5">Objetivo pedagógico</h3>
+          <p>Este panel está diseñado para entrenar una habilidad clave del oficio: <strong>interpretar una etiqueta real antes de descorchar</strong>. En lugar de memorizar datos sueltos, practicas cómo conectar pistas visibles (origen, apelación, clima, variedad, añada, crianza y alcohol) para deducir con lógica el estilo, la estructura en boca, los aromas y el servicio del vino, <strong>expresándote en forma clara y coherente</strong> como si estuvieses en una situación de servicio o de examen para tus clases o certificaciones internacionales.</p>
+        </div>
+
+        <div class="rounded-xl border border-[#DFCAA1] bg-[#FBF4E4] p-4">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#7A5316] mb-2">La ventaja de trabajar en 3 niveles</h3>
+          <p class="mb-2">Cada persona puede avanzar a su propio ritmo y volver sobre las mismas etiquetas con una profundidad mayor:</p>
+          <ul class="space-y-1.5 pl-4 list-disc">
+            <li><strong>Básico:</strong> ideal para comenzar, identificando datos visibles y estilo general en 2 a 4 oraciones simples.</li>
+            <li><strong>Intermedio:</strong> conecta origen, clima, estructura básica y temperatura de servicio en 4 a 6 oraciones.</li>
+            <li><strong>Avanzado:</strong> integra normativa, clima, crianza, perfiles aromáticos y servicio detallado en 6 a 8 oraciones.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-[#CBB692]/60 bg-white p-4 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#4D1123] mb-2.5">Pensado para dos perfiles</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2.5">
+            <div class="rounded-lg border border-[#E6D5B8] bg-[#FCF9F3] p-3">
+              <div class="text-xs font-bold text-[#4D1123] mb-1">Estudiantes de sommellerie</div>
+              <p class="text-sm sm:text-base text-[#3A2A27] leading-relaxed">Acompaña tu formación desde los primeros pasos con guías graduales, retroalimentación cálida y sin presión de nota numérica para ganar seguridad en clases, exámenes y catas.</p>
+            </div>
+            <div class="rounded-lg border border-[#E6D5B8] bg-[#FCF9F3] p-3">
+              <div class="text-xs font-bold text-[#4D1123] mb-1">Sommeliers en ejercicio</div>
+              <p class="text-sm sm:text-base text-[#3A2A27] leading-relaxed">Entrena la deducción ágil, la precisión técnica y la redacción profesional tanto para elevar tu práctica diaria como para preparar <strong>certificaciones internacionales</strong>.</p>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-[#4A351D]">En ambos casos, al alcanzar nivel <strong>Competente</strong> o <strong>Sobresaliente</strong> desbloqueas la <strong>ficha técnica real</strong> de la botella para contrastar tu análisis.</p>
+        </div>
+
+        <div class="rounded-xl border border-[#CBB692] bg-[#FAF4E8] p-4 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#4D1123] mb-1.5">Información adicional de cada etiqueta</h3>
+          <p class="text-sm sm:text-base text-[#3A2A27] leading-relaxed">Algunas botellas no muestran todos los datos en el frente. Con el botón <strong>Información adicional</strong> (debajo de la etiqueta) puedes abrir una ventana de consulta con datos clave extraídos de la ficha real —<strong>alcohol, cepa/s, vinificación, crianza y añada</strong>— para completar tu análisis cuando esa información no figure en la etiqueta frontal.</p>
+        </div>
+
+        <div class="rounded-xl border border-[#CBB692]/45 bg-[#F6F0E4]/70 p-4 text-sm sm:text-base text-[#4A351D]">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[#7A5316] mb-2">Herramientas disponibles</h3>
+          <ul class="space-y-1.5 pl-4 list-disc text-[#3A2A27]">
+            <li><strong>Ampliar con lupa:</strong> acerca la imagen para leer la letra chica con comodidad.</li>
+            <li><strong>Información adicional:</strong> reúne datos complementarios (alcohol, cepa/s, vinificación, crianza y añada) cuando no aparecen en la etiqueta frontal.</li>
+            <li><strong>Ayuda técnica:</strong> ofrece pistas progresivas adaptadas al nivel que elegiste (<strong>Básico</strong>, <strong>Intermedio</strong> o <strong>Avanzado</strong>).</li>
+            <li><strong>Rúbrica de evaluación:</strong> muestra los 4 niveles de desempeño esperados para tu nivel actual, sin presión de puntaje numérico.</li>
+            <li><strong>Dictar Respuesta:</strong> permite redactar tu análisis hablando por micrófono.</li>
+            <li><strong>Revisar redacción:</strong> sugiere mejoras una por una en ortografía, puntuación, gramática, cohesión y términos vitivinícolas antes de enviar.</li>
+            <li><strong>Ver ficha técnica de la etiqueta:</strong> se desbloquea en la esquina superior derecha de tu evaluación al alcanzar nivel <strong>Competente</strong> o <strong>Sobresaliente</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-white/85 border-t border-[#CBB692]/35 flex items-center justify-end shrink-0">
+        <button type="button" id="btnHelpOk" class="btn-primary px-6 py-2 rounded-full text-xs sm:text-sm font-bold">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast discreto -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#241619] text-[#FBF8F3] text-xs font-medium shadow-lg toast-enter"></div>
+
+  <script>
+    /* =========================================================================
+       BLOQUE EDITABLE: configurá tu enlace publicado de Google Sheets o editá ETIQUETAS
+       ========================================================================= */
+    const WORKER_URL = 'https://correctorgemini.diegozrt.workers.dev';
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRs2WC37CsMgZuA21KB3rO6gQVoIMhcdMabO1lv476lK3UaduT_yd9hMpTvC3LOanZU0ypRg18O1nnO/pub?output=csv';
+
+    let ETIQUETAS = [
+      {
+        id: 'caso-1',
+        titulo: 'Etiqueta 1',
+        imgPages: 'https://diegozrt-ui.github.io/actividades-sommelier/etiquetas/eriqueta1.png',
+        imgRaw: 'https://raw.githubusercontent.com/diegozrt-ui/actividades-sommelier/main/etiquetas/eriqueta1.png',
+        datosReales: '',
+        pregunta: 'A partir de los datos visibles en esta etiqueta, ¿qué conclusiones de origen, estilo probable y estructura en copa puedes justificar? Menciona al menos dos pistas concretas de la botella.',
+        pistas: [
+          'Mencioná primero el origen o denominación exacta y qué clima suele caracterizarla.',
+          'Vinculá cualquier mención de clasificación, crianza o embotellado con el perfil aromático y la complejidad esperada.',
+          'Cerrá relacionando la graduación alcohólica o la añada con el cuerpo y el momento de consumo.'
+        ],
+        rubrica: 'Evalúa con rigor técnico de sommelier: 1) Identificación correcta de al menos dos datos clave visibles de la etiqueta (origen, productor, añada, crianza o alcohol). 2) Relación lógica entre esos datos y el estilo/estructura esperada (cuerpo, frescura, complejidad). 3) Redacción clara y terminología técnica precisa de sommelier.',
+        infoAdicional: []
+      }
+    ];
+
+    /* ================= ESTADO ================= */
+    const NIVELES = {
+      1: {
+        shortLabel: 'Básico',
+        name: 'Básico',
+        subtitle: 'Criterio de corrección · Nivel Básico (4 niveles)',
+        placeholder: 'Redacta un párrafo breve y simple (2 a 4 oraciones), identificando los datos visibles básicos de la etiqueta y el estilo general del vino...',
+        writingNote: '<strong>Redacción esperada (Básico):</strong> escribe un párrafo breve de 2 a 4 oraciones simples y completas con gramática básica correcta. Evita listas o palabras sueltas.',
+        aiRule: 'Evalúa con nivel INICIAL/BÁSICO (sé alentador y accesible): espera una respuesta simple de 2 a 4 oraciones en un párrafo coherente, identificando datos visibles básicos y el estilo general del vino, sin exigir tecnicismos avanzados ni análisis de normativa compleja.',
+        rows: [
+          {
+            label: 'Insuficiente',
+            range: '0 a 34',
+            badgeCls: 'bg-[#FDECEC] text-[#8E1B1B] border-[#F5C2C2]',
+            text: 'Confunde datos visibles básicos de la etiqueta, inventa información no respaldada o escribe solo palabras sueltas sin redacción.'
+          },
+          {
+            label: 'Básico',
+            range: '35 a 54',
+            badgeCls: 'bg-[#FEF5E2] text-[#8A5A10] border-[#F2D59B]',
+            text: 'Menciona algún dato visible correcto (origen, tipo, uva o alcohol), pero de forma incompleta o en frases sueltas poco claras.'
+          },
+          {
+            label: 'Competente',
+            range: '55 a 74',
+            badgeCls: 'bg-[#E6F4EE] text-[#1D5C43] border-[#B5DEC9]',
+            text: 'Identifica correctamente los datos visibles básicos y el estilo general del vino en un párrafo simple, coherente y con gramática básica correcta.'
+          },
+          {
+            label: 'Sobresaliente',
+            range: '75 a 100',
+            badgeCls: 'bg-[#F3E8EB] text-[#4D1123] border-[#CBB692]',
+            text: 'Además de identificar los datos visibles con claridad en un párrafo bien redactado, relaciona de forma lógica al menos un dato (clima, alcohol o crianza) con el estilo esperado.'
+          }
+        ]
+      },
+      2: {
+        shortLabel: 'Intermedio',
+        name: 'Intermedio',
+        subtitle: 'Criterio de corrección · Nivel Intermedio (4 niveles)',
+        placeholder: 'Redacta un párrafo coherente (4 a 6 oraciones), conectando datos de la etiqueta con el clima/estilo, la estructura básica y la temperatura de servicio...',
+        writingNote: '<strong>Redacción esperada (Intermedio):</strong> escribe un párrafo coherente de 4 a 6 oraciones conectando causas y efectos, con gramática básica correcta. Evita listas o datos aislados.',
+        aiRule: 'Evalúa con nivel INTERMEDIO: espera un párrafo coherente de 4 a 6 oraciones que conecte datos clave de la etiqueta con clima/estilo, estructura básica (cuerpo, acidez, taninos/dulzor) y temperatura de servicio, con terminología técnica moderada.',
+        rows: [
+          {
+            label: 'Insuficiente',
+            range: '0 a 34',
+            badgeCls: 'bg-[#FDECEC] text-[#8E1B1B] border-[#F5C2C2]',
+            text: 'Omite las conexiones básicas entre datos y estilo, confunde información clave visible o presenta solo una enumeración sin redactar.'
+          },
+          {
+            label: 'Básico',
+            range: '35 a 54',
+            badgeCls: 'bg-[#FEF5E2] text-[#8A5A10] border-[#F2D59B]',
+            text: 'Identifica origen, uva y estilo general, pero no explica la relación con el clima, el alcohol o la crianza dentro de un párrafo cohesivo.'
+          },
+          {
+            label: 'Competente',
+            range: '55 a 74',
+            badgeCls: 'bg-[#E6F4EE] text-[#1D5C43] border-[#B5DEC9]',
+            text: 'Cubre datos clave, estructura básica (cuerpo, acidez, taninos o dulzor) y temperatura de servicio en un párrafo claro con gramática básica correcta.'
+          },
+          {
+            label: 'Sobresaliente',
+            range: '75 a 100',
+            badgeCls: 'bg-[#F3E8EB] text-[#4D1123] border-[#CBB692]',
+            text: 'Justifica con lógica la estructura y los aromas principales conectando clima, alcohol y crianza, usando lenguaje técnico adecuado y buena cohesión.'
+          }
+        ]
+      },
+      3: {
+        shortLabel: 'Avanzado',
+        name: 'Avanzado',
+        subtitle: 'Criterio de corrección · Nivel Avanzado (4 niveles)',
+        placeholder: 'Redacta tu análisis en forma de párrafo coherente (evita datos aislados o enumerados), citando datos concretos de la etiqueta...',
+        writingNote: '<strong>Redacción esperada (Avanzado):</strong> escribe tu respuesta en forma de párrafo coherente, respetando reglas gramaticales y ortográficas básicas. Evita presentar datos aislados o en forma de lista enumerada.',
+        aiRule: 'Evalúa con nivel AVANZADO de sommelier: espera integración técnica de normativa de apelación, clima, alcohol, añada y crianza, perfiles primarios/secundarios/terciarios y servicio justificado al detalle.',
+        rows: [
+          {
+            label: 'Insuficiente',
+            range: '0 a 34',
+            badgeCls: 'bg-[#FDECEC] text-[#8E1B1B] border-[#F5C2C2]',
+            text: 'Omite la mayoría de los bloques, confunde datos básicos de la etiqueta, inventa información no respaldada o presenta solo datos aislados sin redacción.'
+          },
+          {
+            label: 'Básico',
+            range: '35 a 54',
+            badgeCls: 'bg-[#FEF5E2] text-[#8A5A10] border-[#F2D59B]',
+            text: 'Identifica correctamente origen, variedad y estilo general, pero enumera características sueltas sin justificarlas ni conectar clima/alcohol/añada con la estructura en un párrafo cohesivo.'
+          },
+          {
+            label: 'Competente',
+            range: '55 a 74',
+            badgeCls: 'bg-[#E6F4EE] text-[#1D5C43] border-[#B5DEC9]',
+            text: 'Cubre los 5 puntos con deducciones lógicas y justificadas en la etiqueta, proponiendo un servicio coherente y redactando en forma de párrafo claro con gramática básica correcta.'
+          },
+          {
+            label: 'Sobresaliente',
+            range: '75 a 100',
+            badgeCls: 'bg-[#F3E8EB] text-[#4D1123] border-[#CBB692]',
+            text: 'Integra normas de apelación, clima, alcohol, añada y crianza con precisión técnica; distingue con claridad perfiles primarios/secundarios/terciarios y justifica el servicio al detalle en un párrafo coherente, fluido y con correcta gramática y ortografía.'
+          }
+        ]
+      }
+    };
+
+    const state = {
+      currentCaseIndex: 0,
+      currentLevel: 1,
+      usingRawFallback: false,
+      writtenHintsShown: 0,
+      activeHintIndex: 0
+    };
+
+    const DEFAULT_HINTS_BY_LEVEL = {
+      1: [
+        'Fíjate primero en lo más visible: ¿de qué país o región viene y qué tipo de vino es?',
+        'Busca si aparece la uva, la añada o el porcentaje de alcohol en la etiqueta.',
+        'Une esos datos en 2 a 4 oraciones simples contando qué estilo general de vino esperas.'
+      ],
+      2: [
+        'Identifica origen, uva, añada y graduación alcohólica, y piensa qué clima sugiere esa región.',
+        'Conecta esos datos con la estructura básica en boca: cuerpo, acidez, dulzor o taninos.',
+        'Cierra indicando a qué temperatura conviene servirlo, todo en un solo párrafo coherente.'
+      ],
+      3: [
+        'Empieza por los datos duros de la etiqueta: tipo de vino, origen o denominación, variedad (explícita o exigida por normativa), añada, crianza y graduación alcohólica.',
+        'Conecta esos datos con lo que esperarías en copa: acidez, cuerpo, dulzor y familias de aromas (primarios, secundarios o terciarios).',
+        'Cierra pensando como sommelier en servicio: según su estructura y momento evolutivo, ¿a qué temperatura conviene servirlo y necesita decantación?'
+      ]
+    };
+
+    function currentLevelConfig() {
+      return NIVELES[state.currentLevel] || NIVELES[1];
+    }
+
+    function currentHints() {
+      const c = currentCase();
+      const lvl = state.currentLevel;
+      const byLvl = c && c.pistasPorNivel && c.pistasPorNivel[lvl];
+      if (Array.isArray(byLvl) && byLvl.length) return byLvl;
+      if (lvl === 3 && c && Array.isArray(c.pistas) && c.pistas.length) return c.pistas;
+      return DEFAULT_HINTS_BY_LEVEL[lvl] || (c ? c.pistas : []);
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function currentCase() {
+      return ETIQUETAS[state.currentCaseIndex];
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ================= IMAGEN Y TABS ANÁLISIS ================= */
+    function selectCase(idx) {
+      if (idx === state.currentCaseIndex) return;
+      state.currentCaseIndex = idx;
+      state.usingRawFallback = false;
+      state.writtenHintsShown = 0;
+      state.activeHintIndex = 0;
+      $('writtenAnswer').value = '';
+      $('wordCount').textContent = '0 palabras';
+      $('btnShowLastGrading').classList.add('hidden');
+      $('gradingStatus').textContent = '';
+      closeGradingModal();
+      loadLabelImage();
+      renderEscrita();
+    }
+
+    function renderCaseTabs() {
+      const box = $('caseTabs');
+      box.innerHTML = '';
+      ETIQUETAS.forEach((_, idx) => {
+        const active = idx === state.currentCaseIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = `Análisis ${idx + 1}`;
+        btn.className =
+          'px-3 py-1 rounded-full text-xs font-bold tracking-wide shrink-0 transition ' +
+          (active
+            ? 'bg-[#4D1123] text-[#FBF8F3] shadow-sm'
+            : 'bg-white text-[#5C3A21] border border-[#CBB692] hover:bg-[#EFE7D8]');
+        btn.addEventListener('click', () => selectCase(idx));
+        box.appendChild(btn);
+      });
+    }
+
+    function renderExtraInfo() {
+      const btn = $('btnExtraInfoOpen');
+      const modalList = $('extraInfoModalList');
+      const items = (currentCase().infoAdicional || []).map((v) => String(v || '').trim()).filter(Boolean);
+      modalList.innerHTML = '';
+      if (!items.length) {
+        btn.classList.add('hidden');
+        return;
+      }
+      $('extraInfoBtnLabel').textContent = `Información adicional (${items.length})`;
+      $('extraInfoModalTitle').textContent = `Información adicional · Análisis ${state.currentCaseIndex + 1}`;
+      items.forEach((text, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-start gap-3 p-4 rounded-xl bg-white border border-[#CBB692]/70 shadow-sm';
+        card.innerHTML = `<span class="w-7 h-7 rounded-full shrink-0 bg-[#4D1123] text-[#FBF8F3] text-xs font-bold flex items-center justify-center mt-0.5">${idx + 1}</span><p class="text-base sm:text-lg text-[#241619] leading-relaxed">${escapeHtml(text)}</p>`;
+        modalList.appendChild(card);
+      });
+      btn.classList.remove('hidden');
+    }
+
+    function openExtraInfoModal() {
+      $('extraInfoModal').classList.remove('hidden');
+    }
+
+    function closeExtraInfoModal() {
+      $('extraInfoModal').classList.add('hidden');
+    }
+
+    $('btnExtraInfoOpen').addEventListener('click', openExtraInfoModal);
+    $('btnExtraInfoClose').addEventListener('click', closeExtraInfoModal);
+    $('btnExtraInfoOk').addEventListener('click', closeExtraInfoModal);
+    $('extraInfoModal').addEventListener('click', (e) => {
+      if (e.target === $('extraInfoModal')) closeExtraInfoModal();
+    });
+
+    function renderLevelSelector() {
+      document.querySelectorAll('.level-pill').forEach((btn) => {
+        const lvl = Number(btn.dataset.level);
+        const active = lvl === state.currentLevel;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'level-pill px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide transition bg-[#FBF8F3] text-[#4D1123] shadow-sm'
+          : 'level-pill px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide transition text-[#E6D7BE] hover:text-white hover:bg-white/10';
+      });
+    }
+
+    function renderRubricModal() {
+      const cfg = currentLevelConfig();
+      $('rubricModalTitle').textContent = `Rúbrica · ${cfg.name}`;
+      $('rubricModalSubtitle').textContent = cfg.subtitle;
+      $('rubricTableBody').innerHTML = cfg.rows.map((r) => `
+        <tr class="hover:bg-[#FAF6EE]/70 transition">
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${r.badgeCls}">${escapeHtml(r.label)}</span>
+          </td>
+          <td class="py-3.5 px-4">${escapeHtml(r.text)}</td>
+        </tr>
+      `).join('');
+      $('rubricWritingNote').innerHTML = cfg.writingNote;
+    }
+
+    document.querySelectorAll('.level-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lvl = Number(btn.dataset.level);
+        if (!NIVELES[lvl] || lvl === state.currentLevel) return;
+        state.currentLevel = lvl;
+        state.writtenHintsShown = 0;
+        state.activeHintIndex = 0;
+        renderLevelSelector();
+        renderRubricModal();
+        renderEscrita();
+        showToast(`Seleccionado: ${NIVELES[lvl].name}`);
+      });
+    });
+
+    function openRubricModal() {
+      renderRubricModal();
+      $('rubricModal').classList.remove('hidden');
+    }
+    function closeRubricModal() {
+      $('rubricModal').classList.add('hidden');
+    }
+    $('btnRubricModalOpen').addEventListener('click', openRubricModal);
+    $('btnRubricModalClose').addEventListener('click', closeRubricModal);
+    $('btnRubricModalOk').addEventListener('click', closeRubricModal);
+    $('rubricModal').addEventListener('click', (e) => {
+      if (e.target === $('rubricModal')) closeRubricModal();
+    });
+
+    function loadLabelImage() {
+      const item = currentCase();
+      const url = state.usingRawFallback ? item.imgRaw : item.imgPages;
+      $('imgFallback').classList.add('hidden');
+      $('labelMat').classList.remove('hidden');
+      $('labelImage').src = url;
+      $('zoomImage').src = url;
+      $('labelImage').alt = `Etiqueta del Análisis ${state.currentCaseIndex + 1}`;
+      renderCaseTabs();
+      renderExtraInfo();
+    }
+
+    $('labelImage').addEventListener('error', () => {
+      if (!state.usingRawFallback) {
+        state.usingRawFallback = true;
+        loadLabelImage();
+      } else {
+        $('labelMat').classList.add('hidden');
+        $('imgFallback').classList.remove('hidden');
+      }
+    });
+
+    $('btnRetryImg').addEventListener('click', () => {
+      state.usingRawFallback = true;
+      loadLabelImage();
+    });
+
+    /* ================= PRÁCTICA ESCRITA Y PISTAS ================= */
+    function renderEscrita() {
+      const c = currentCase();
+      const activeHints = currentHints();
+      const total = activeHints.length;
+      const shown = state.writtenHintsShown;
+
+      const activePregunta = (c.preguntas && c.preguntas[state.currentLevel]) ? c.preguntas[state.currentLevel] : c.pregunta;
+      $('writtenPrompt').textContent = activePregunta;
+      $('writtenAnswer').placeholder = currentLevelConfig().placeholder;
+
+      const btnHint = $('btnWrittenHint');
+      const labelHint = $('hintBtnLabel');
+      if (shown === 0) {
+        labelHint.textContent = `Ver ayuda (1 de ${total})`;
+        btnHint.disabled = false;
+      } else if (shown < total) {
+        labelHint.textContent = `Ver siguiente ayuda (${shown + 1} de ${total})`;
+        btnHint.disabled = false;
+      } else {
+        labelHint.textContent = 'Toda la ayuda visible';
+        btnHint.disabled = true;
+      }
+
+      if (state.activeHintIndex >= shown) state.activeHintIndex = Math.max(0, shown - 1);
+
+      $('hintCounterText').textContent = `${shown} / ${total}`;
+      $('hintsTriggerLabel').textContent = `Ayuda técnica (${shown}/${total})`;
+      $('hintsModalTitle').textContent = `Ayuda técnica · ${currentLevelConfig().shortLabel} · Análisis ${state.currentCaseIndex + 1}`;
+      const dots = $('hintDots');
+      dots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const isUnlocked = i < shown;
+        const isCurrent = isUnlocked && i === state.activeHintIndex;
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.disabled = !isUnlocked;
+        dot.title = isUnlocked ? `Ver ayuda ${i + 1}` : `Ayuda ${i + 1} bloqueada`;
+        dot.className = 'w-2.5 h-2.5 rounded-full transition ' +
+          (isCurrent
+            ? 'bg-[#4D1123] ring-2 ring-[#CBB692] scale-110'
+            : isUnlocked
+              ? 'bg-[#B68840] hover:scale-110 cursor-pointer'
+              : 'bg-[#DDD0BA] border border-[#C8B28E] cursor-default');
+        if (isUnlocked) {
+          dot.addEventListener('click', () => {
+            state.activeHintIndex = i;
+            renderEscrita();
+          });
+        }
+        dots.appendChild(dot);
+      }
+
+      const box = $('writtenHintsBox');
+      const emptyMsg = $('hintsEmptyMsg');
+      if (shown === 0) {
+        box.classList.add('hidden');
+        emptyMsg.classList.remove('hidden');
+      } else {
+        box.classList.remove('hidden');
+        emptyMsg.classList.add('hidden');
+        $('activeHintBadge').textContent = `Ayuda ${state.activeHintIndex + 1}/${shown}`;
+        $('activeHintText').textContent = activeHints[state.activeHintIndex] || '';
+        $('btnHintPrev').disabled = state.activeHintIndex <= 0;
+        $('btnHintNext').disabled = state.activeHintIndex >= shown - 1;
+      }
+    }
+
+    function openHintsModal() {
+      $('hintsModal').classList.remove('hidden');
+    }
+
+    function closeHintsModal() {
+      $('hintsModal').classList.add('hidden');
+    }
+
+    $('btnHintsModalOpen').addEventListener('click', openHintsModal);
+    $('btnHintsModalClose').addEventListener('click', closeHintsModal);
+    $('btnHintsModalOk').addEventListener('click', closeHintsModal);
+    $('hintsModal').addEventListener('click', (e) => {
+      if (e.target === $('hintsModal')) closeHintsModal();
+    });
+
+    $('btnWrittenHint').addEventListener('click', () => {
+      const total = currentHints().length;
+      if (state.writtenHintsShown < total) {
+        state.writtenHintsShown += 1;
+        state.activeHintIndex = state.writtenHintsShown - 1;
+        renderEscrita();
+      }
+    });
+
+    $('btnHintPrev').addEventListener('click', () => {
+      if (state.activeHintIndex > 0) {
+        state.activeHintIndex -= 1;
+        renderEscrita();
+      }
+    });
+
+    $('btnHintNext').addEventListener('click', () => {
+      if (state.activeHintIndex < state.writtenHintsShown - 1) {
+        state.activeHintIndex += 1;
+        renderEscrita();
+      }
+    });
+
+    $('writtenAnswer').addEventListener('input', () => {
+      const words = $('writtenAnswer').value.trim().split(/\s+/).filter(Boolean).length;
+      $('wordCount').textContent = `${words} ${words === 1 ? 'palabra' : 'palabras'}`;
+    });
+
+    function openGradingModal() { $('gradingModal').classList.remove('hidden'); }
+    function closeGradingModal() { $('gradingModal').classList.add('hidden'); }
+
+    $('btnGradingClose').addEventListener('click', closeGradingModal);
+    $('btnGradingOk').addEventListener('click', closeGradingModal);
+    $('btnShowLastGrading').addEventListener('click', openGradingModal);
+    $('gradingModal').addEventListener('click', (e) => {
+      if (e.target === $('gradingModal')) closeGradingModal();
+    });
+
+    function resetWrittenState() {
+      state.writtenHintsShown = 0;
+      state.activeHintIndex = 0;
+      $('writtenAnswer').value = '';
+      $('wordCount').textContent = '0 palabras';
+      $('btnShowLastGrading').classList.add('hidden');
+      $('gradingStatus').textContent = '';
+      closeGradingModal();
+      renderEscrita();
+    }
+
+    $('btnClearWritten').addEventListener('click', resetWrittenState);
+    $('btnResetWritten').addEventListener('click', () => {
+      stopDictation();
+      resetWrittenState();
+      showToast('Actividad reiniciada');
+    });
+
+    function classifyTier(puntajeRaw) {
+      const rawStr = String(puntajeRaw ?? '').trim();
+      const fracMatch = rawStr.match(/^(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/);
+      let normalized = NaN;
+      if (fracMatch) {
+        const n = parseFloat(fracMatch[1].replace(',', '.'));
+        const d = parseFloat(fracMatch[2].replace(',', '.'));
+        if (Number.isFinite(n) && Number.isFinite(d) && d > 0) {
+          normalized = (n / d) * 100;
+        }
+      } else {
+        const num = Number(rawStr.replace(',', '.'));
+        if (Number.isFinite(num) && rawStr !== '') {
+          // Escala estricta 0–100 (evita que 8, 9 o 10 sobre 100 se conviertan en 80–100 = Sobresaliente)
+          normalized = num;
+        }
+      }
+      if (Number.isFinite(normalized)) {
+        if (normalized >= 75) return { label: 'Sobresaliente', display: `${normalized}`, cls: 'bg-emerald-50 border-emerald-400 text-emerald-950' };
+        if (normalized >= 55) return { label: 'Competente', display: `${normalized}`, cls: 'bg-teal-50 border-teal-400 text-teal-950' };
+        if (normalized >= 35) return { label: 'Básico', display: `${normalized}`, cls: 'bg-amber-50 border-amber-400 text-amber-950' };
+        return { label: 'Insuficiente', display: `${normalized}`, cls: 'bg-rose-50 border-rose-300 text-rose-950' };
+      }
+      const text = String(puntajeRaw || '').toLowerCase();
+      if (text.includes('sobresaliente')) return { label: 'Sobresaliente', display: String(puntajeRaw), cls: 'bg-emerald-50 border-emerald-400 text-emerald-950' };
+      if (text.includes('competente')) return { label: 'Competente', display: String(puntajeRaw), cls: 'bg-teal-50 border-teal-400 text-teal-950' };
+      if (text.includes('básico') || text.includes('basico')) return { label: 'Básico', display: String(puntajeRaw), cls: 'bg-amber-50 border-amber-400 text-amber-950' };
+      return { label: String(puntajeRaw || 'Insuficiente'), display: String(puntajeRaw ?? '-'), cls: 'bg-rose-50 border-rose-300 text-rose-950' };
+    }
+
+    function renderListField(val, emptyMsg = 'Sin puntos pendientes por el momento.') {
+      if (Array.isArray(val) && val.length) {
+        return `<ul class="list-disc pl-5 space-y-2 text-base sm:text-lg leading-relaxed">${val.map((i) => `<li>${escapeHtml(String(i))}</li>`).join('')}</ul>`;
+      }
+      if (typeof val === 'string' && val.trim()) {
+        return `<p class="text-base sm:text-lg leading-relaxed">${escapeHtml(val)}</p>`;
+      }
+      return `<p class="text-base opacity-80">${escapeHtml(emptyMsg)}</p>`;
+    }
+
+    $('btnGradeWritten').addEventListener('click', async () => {
+      stopDictation();
+      const respuesta = $('writtenAnswer').value.trim();
+      if (respuesta.length < 15) {
+        showToast('Escribí un poco más antes de evaluar');
+        return;
+      }
+
+      const btn = $('btnGradeWritten');
+      const btnText = $('btnGradeText');
+      const status = $('gradingStatus');
+      const resultBox = $('gradingResult');
+      const c = currentCase();
+
+      btn.disabled = true;
+      btnText.textContent = 'Corrigiendo...';
+      status.textContent = 'Corrigiendo...';
+
+      const infoList = (c.infoAdicional || []).filter(Boolean);
+      const infoContext = infoList.length
+        ? `INFORMACIÓN ADICIONAL VISIBLE PARA EL ALUMNO: ${infoList.join(' | ')}\n\n`
+        : '';
+      const lvlCfg = currentLevelConfig();
+      const rubricRowsText = lvlCfg.rows.map((r) => `- ${r.label} (${r.range}): ${r.text}`).join('\n');
+      const officialRubricText = `RÚBRICA OFICIAL DEL PANEL — ${lvlCfg.name.toUpperCase()} (asigna el puntaje numérico en escala de 0 a 100 respetando estrictamente estos 4 niveles y no evalúes maridaje):
+${lvlCfg.aiRule}
+${rubricRowsText}
+CRITERIO DE REDACCIÓN (obligatorio evaluar): La respuesta debe estar escrita en forma de párrafo coherente, respetando reglas gramaticales y ortográficas básicas, conectando las ideas entre sí. Si el estudiante presenta datos aislados, frases sueltas o una lista/enumeración sin cohesión, indícalo con amabilidad en los puntos para completar y tenlo en cuenta al asignar el nivel.
+Redacta los aciertos, los puntos para completar y el feedback con un tono cálido, respetuoso y alentador, destacando primero lo logrado y orientando con claridad cómo mejorar. Dirígete siempre al estudiante usando el pronombre "tú" (tuteo neutro, sin voseo como "vos", "tenés" o "revisá", y sin "usted"). No incluyas saludos ni despedidas innecesarias (como "Hola" o "Saludos"): ve directo al análisis.`;
+
+      const fullRubrica = (c.datosReales
+        ? `DATOS REALES DE LA BOTELLA (referencia interna; valida exactitud y enriquece el feedback. Penaliza solo contradicciones directas con datos clave visibles en la etiqueta o en la información adicional; no descuentes por omitir detalles ocultos que el alumno no podía ver): ${c.datosReales}\n\n`
+        : '') + infoContext + officialRubricText + (state.currentLevel === 3 && c.rubrica ? `\n\nCRITERIOS ESPECÍFICOS DE ESTA ETIQUETA (Avanzado):\n${c.rubrica}` : '');
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pregunta: (c.preguntas && c.preguntas[state.currentLevel]) ? c.preguntas[state.currentLevel] : c.pregunta,
+            respuesta,
+            rubrica: fullRubrica
+          })
+        });
+
+        if (!res.ok) throw new Error('Error de servidor');
+        const data = await res.json();
+        const tier = classifyTier(data.puntaje);
+
+        resultBox.className = `rounded-2xl border p-5 sm:p-7 text-base sm:text-lg flex flex-col gap-6 ${tier.cls}`;
+        resultBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-current/15">
+            <div>
+              <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.14em] opacity-80">Nivel alcanzado</div>
+              <div class="font-serif-editorial text-4xl sm:text-5xl font-bold leading-tight mt-1">${escapeHtml(tier.label)}</div>
+            </div>
+            ${(tier.label === 'Competente' || tier.label === 'Sobresaliente')
+              ? `<button type="button" id="btnOpenTechSheet" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#4D1123] hover:bg-[#310915] text-[#FBF8F3] text-xs sm:text-sm font-bold shadow-md transition">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <span>Ver ficha técnica de la etiqueta</span>
+                </button>`
+              : `<span class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white/85 border border-current/20 shadow-sm">${escapeHtml(lvlCfg.name)}</span>`}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white/55 rounded-xl p-4 sm:p-5 border border-current/10">
+              <div class="text-base sm:text-lg font-bold uppercase tracking-wide mb-2.5">Aciertos</div>
+              ${renderListField(data.aciertos, '¡Gran intento! Revisa las sugerencias para seguir sumando precisión.')}
+            </div>
+            <div class="bg-white/55 rounded-xl p-4 sm:p-5 border border-current/10">
+              <div class="text-base sm:text-lg font-bold uppercase tracking-wide mb-2.5">Qué completar para mejorar tu respuesta</div>
+              ${renderListField(data.faltantes, '¡Muy buen trabajo! No hay puntos clave pendientes por sumar.')}
+            </div>
+          </div>
+          <div class="bg-white/65 rounded-xl p-4 sm:p-5 border border-current/10">
+            <div class="text-base sm:text-lg font-bold uppercase tracking-wide mb-2">Feedback</div>
+            <p class="text-base sm:text-lg leading-relaxed">${data.feedback ? escapeHtml(String(data.feedback)) : '¡Sigue así! Cada análisis suma práctica y criterio.'}</p>
+          </div>
+        `;
+        const openTechBtn = $('btnOpenTechSheet');
+        if (openTechBtn) {
+          openTechBtn.addEventListener('click', () => openTechSheetModal(c));
+        }
+        status.textContent = 'Corrección lista';
+        $('btnShowLastGrading').classList.remove('hidden');
+        openGradingModal();
+      } catch (err) {
+        resultBox.className = 'rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 p-6 text-base sm:text-lg leading-relaxed';
+        resultBox.textContent = 'No pudimos conectar con el corrector en este momento. Por favor, revisa tu conexión e intenta nuevamente en unos segundos.';
+        status.textContent = '';
+        $('btnShowLastGrading').classList.remove('hidden');
+        openGradingModal();
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Evaluar tu respuesta';
+      }
+    });
+
+    /* ================= LUPA / ZOOM MODAL ================= */
+    function openZoom() {
+      $('zoomModal').classList.remove('hidden');
+      updateZoomTransform(50, 50);
+    }
+
+    function closeZoom() {
+      $('zoomModal').classList.add('hidden');
+    }
+
+    function updateZoomTransform(xPct, yPct) {
+      const scale = parseFloat($('zoomRange').value);
+      $('zoomValue').textContent = `${scale.toFixed(1)}×`;
+      const img = $('zoomImage');
+      img.style.transformOrigin = `${xPct}% ${yPct}%`;
+      img.style.transform = `scale(${scale})`;
+    }
+
+    $('btnZoomOpen').addEventListener('click', openZoom);
+    $('btnZoomClose').addEventListener('click', closeZoom);
+    $('labelImage').addEventListener('click', openZoom);
+    $('zoomModal').addEventListener('click', (e) => {
+      if (e.target === $('zoomModal')) closeZoom();
+    });
+    $('zoomRange').addEventListener('input', () => updateZoomTransform(50, 50));
+
+    function handlePan(clientX, clientY) {
+      const rect = $('zoomViewport').getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      updateZoomTransform(x, y);
+    }
+
+    $('zoomViewport').addEventListener('mousemove', (e) => handlePan(e.clientX, e.clientY));
+    $('zoomViewport').addEventListener('touchmove', (e) => {
+      if (e.touches[0]) handlePan(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    /* ================= MODAL AYUDA ================= */
+    $('btnHelp').addEventListener('click', () => $('helpModal').classList.remove('hidden'));
+    $('btnHelpClose').addEventListener('click', () => $('helpModal').classList.add('hidden'));
+    $('btnHelpOk').addEventListener('click', () => $('helpModal').classList.add('hidden'));
+    $('helpModal').addEventListener('click', (e) => {
+      if (e.target === $('helpModal')) $('helpModal').classList.add('hidden');
+    });
+
+    /* ================= CARGA AUTOMÁTICA DESDE GOOGLE SHEETS (CSV) ================= */
+    function detectDelimiter(headerLine) {
+      const commas = (headerLine.match(/,/g) || []).length;
+      const semis = (headerLine.match(/;/g) || []).length;
+      return semis > commas ? ';' : ',';
+    }
+
+    function parseCsv(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const firstLine = clean.split(/\r?\n/)[0] || '';
+      const delim = detectDelimiter(firstLine);
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === delim) { row.push(field.trim()); field = ''; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(field.trim());
+            if (row.some((cell) => cell !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else if (ch !== '\r') {
+            field += ch;
+          }
+        }
+      }
+      row.push(field.trim());
+      if (row.some((cell) => cell !== '')) rows.push(row);
+
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      return rows.slice(1).map((cells) => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cells[idx] !== undefined ? cells[idx] : ''; });
+        return obj;
+      });
+    }
+
+    function toRawUrl(url) {
+      const m = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+?)(?:\?raw=true)?$/);
+      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}/${m[4]}`;
+      return url;
+    }
+
+    function toPagesUrl(url) {
+      const m = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/[^/]+\/(.+?)(?:\?raw=true)?$/);
+      if (m) return `https://${m[1]}.github.io/${m[2]}/${m[3]}`;
+      return url;
+    }
+
+    function mapRowsToCases(records) {
+      return records
+        .filter((r) => r.imagen_url || r.titulo)
+        .map((r, idx) => {
+          const rawSrc = (r.imagen_url || '').trim();
+          const pistas = [r.pista_1, r.pista_2, r.pista_3].map((x) => (x || '').trim()).filter(Boolean);
+          const pistasN1 = [r.pista_1_n1, r.pista_2_n1, r.pista_3_n1].map((x) => (x || '').trim()).filter(Boolean);
+          const pistasN2 = [r.pista_1_n2, r.pista_2_n2, r.pista_3_n2].map((x) => (x || '').trim()).filter(Boolean);
+          const infoAdicional = [r.info_1, r.info_2, r.info_3, r.info_4, r.info_5].map((x) => (x || '').trim()).filter(Boolean);
+          return {
+            id: r.id || `caso-${idx + 1}`,
+            titulo: r.titulo || `Etiqueta ${idx + 1}`,
+            imgPages: toPagesUrl(rawSrc),
+            imgRaw: toRawUrl(rawSrc),
+            datosReales: r.datos_reales || '',
+            pregunta: r.pregunta_escrita || 'A partir de los datos visibles en esta etiqueta, ¿qué origen, estilo probable y estructura puedes justificar?',
+            preguntas: {
+              1: (r.pregunta_n1 || '').trim(),
+              2: (r.pregunta_n2 || '').trim(),
+              3: (r.pregunta_n3 || '').trim()
+            },
+            pistasPorNivel: {
+              1: pistasN1,
+              2: pistasN2,
+              3: pistas
+            },
+            pistas: pistas.length ? pistas : [
+              'Identificá la región o denominación exacta.',
+              'Vinculá menciones de crianza o clasificación con el estilo.',
+              'Relacioná alcohol o añada con el cuerpo esperado.'
+            ],
+            rubrica: r.rubrica || 'Evalúa con rigor técnico de sommelier la exactitud de los datos citados y su relación lógica con el estilo esperado.',
+            infoAdicional
+          };
+        });
+    }
+
+    async function loadCsvFromUrl(url) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const text = await res.text();
+        const cases = mapRowsToCases(parseCsv(text));
+        if (!cases.length) return;
+        ETIQUETAS = cases;
+        state.currentCaseIndex = 0;
+        state.usingRawFallback = false;
+        resetWrittenState();
+        loadLabelImage();
+      } catch (err) {
+        // Silencioso: mantiene los datos de respaldo locales si Sheets no responde
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag !== 'textarea' && tag !== 'input' && state.writtenHintsShown > 1) {
+        if (e.key === 'ArrowLeft' && state.activeHintIndex > 0) {
+          state.activeHintIndex -= 1;
+          renderEscrita();
+        } else if (e.key === 'ArrowRight' && state.activeHintIndex < state.writtenHintsShown - 1) {
+          state.activeHintIndex += 1;
+          renderEscrita();
+        }
+      }
+      if (e.key === 'Escape') {
+        if (!$('techSheetModal').classList.contains('hidden')) {
+          closeTechSheetModal();
+          return;
+        }
+        closeGradingModal();
+        closeZoom();
+        closeExtraInfoModal();
+        closeRubricModal();
+        closeHintsModal();
+        closeSpellModal();
+        $('helpModal').classList.add('hidden');
+      }
+    });
+
+    /* ================= DICTADO POR VOZ ================= */
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isDictating = false;
+    let dictateBaseText = '';
+    let dictateFinalText = '';
+
+    function setDictationUi(active) {
+      const btn = $('btnDictate');
+      const txt = $('btnDictateText');
+      if (!btn || !txt) return;
+      if (active) {
+        btn.classList.add('btn-dictate-active');
+        btn.setAttribute('aria-pressed', 'true');
+        txt.textContent = 'Detener dictado';
+      } else {
+        btn.classList.remove('btn-dictate-active');
+        btn.setAttribute('aria-pressed', 'false');
+        txt.textContent = 'Dictar Respuesta';
+      }
+    }
+
+    function stopDictation() {
+      if (recognition && isDictating) {
+        try { recognition.stop(); } catch (_) {}
+      }
+      isDictating = false;
+      setDictationUi(false);
+    }
+
+    if ($('btnDictate')) {
+      $('btnDictate').addEventListener('click', () => {
+        if (!SpeechRec) {
+          showToast('Tu navegador no admite dictado por voz. Prueba con Chrome o Edge.');
+          return;
+        }
+        if (isDictating) {
+          stopDictation();
+          $('gradingStatus').textContent = '';
+          return;
+        }
+
+        const ta = $('writtenAnswer');
+        dictateBaseText = ta.value.trimEnd();
+        dictateFinalText = '';
+
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'es-AR';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+
+          recognition.onstart = () => {
+            isDictating = true;
+            setDictationUi(true);
+            $('gradingStatus').textContent = 'Escuchando... habla con claridad.';
+          };
+
+          recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                dictateFinalText += (dictateFinalText ? ' ' : '') + transcript.trim();
+              } else {
+                interim += transcript;
+              }
+            }
+            const combined = [dictateBaseText, dictateFinalText, interim.trim()].filter(Boolean).join(' ');
+            ta.value = combined;
+            ta.dispatchEvent(new Event('input'));
+          };
+
+          recognition.onerror = (event) => {
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showToast('Permite el acceso al micrófono para poder dictar tu respuesta.');
+            } else if (event.error === 'no-speech') {
+              showToast('No se detectó voz. Intenta hablar más cerca del micrófono.');
+            } else if (event.error !== 'aborted') {
+              showToast('No se pudo iniciar el dictado. Intenta nuevamente.');
+            }
+            stopDictation();
+            $('gradingStatus').textContent = '';
+          };
+
+          recognition.onend = () => {
+            if (isDictating) {
+              isDictating = false;
+              setDictationUi(false);
+              if ($('gradingStatus').textContent.startsWith('Escuchando')) {
+                $('gradingStatus').textContent = '';
+              }
+            }
+          };
+
+          recognition.start();
+        } catch (err) {
+          stopDictation();
+          showToast('No se pudo iniciar el dictado en este navegador.');
+        }
+      });
+    }
+
+    /* ================= REVISIÓN DE ORTOGRAFÍA Y PUNTUACIÓN ================= */
+    let spellBaseText = '';
+    let spellItems = []; // { original, suggested, status: 'pending' | 'accepted' | 'skipped' }
+    let spellIndex = 0;
+
+    function openSpellModal() {
+      $('spellModal').classList.remove('hidden');
+    }
+    function closeSpellModal() {
+      $('spellModal').classList.add('hidden');
+    }
+
+    function stripOuterQuotes(s) {
+      return String(s || '').trim().replace(/^["'«“]+|["'»”]+$/g, '').trim();
+    }
+
+    function parseSpellPair(raw) {
+      const text = String(raw || '').trim().replace(/^[-*•\d.)]+\s*/, '');
+      const match = text.match(/^(.*?)\s*(?:=>|->|→)\s*(.+)$/);
+      if (!match) return null;
+      const original = stripOuterQuotes(match[1]);
+      const suggested = stripOuterQuotes(match[2]);
+      if (!original || !suggested || original === suggested) return null;
+      return { original, suggested, status: 'pending' };
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Fallback diff builder so student ALWAYS gets individual one-by-one suggestions
+    function buildDiffPairs(originalText, correctedText) {
+      const a = originalText.trim().split(/\s+/).filter(Boolean);
+      const b = correctedText.trim().split(/\s+/).filter(Boolean);
+      if (!a.length || !b.length) return [];
+
+      const n = a.length;
+      const m = b.length;
+      // Guard against huge texts
+      if (n * m > 250000) {
+        return originalText.trim() !== correctedText.trim()
+          ? [{ original: originalText.trim(), suggested: correctedText.trim(), status: 'pending' }]
+          : [];
+      }
+
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+          if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+          else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+        }
+      }
+
+      const pairs = [];
+      let i = 0;
+      let j = 0;
+      while (i < n || j < m) {
+        if (i < n && j < m && a[i] === b[j]) {
+          i++;
+          j++;
+          continue;
+        }
+        const startA = i;
+        const startB = j;
+        while (i < n || j < m) {
+          if (i < n && j < m && a[i] === b[j]) break;
+          if (i < n && (j === m || dp[i + 1][j] >= dp[i][j + 1])) i++;
+          else if (j < m) j++;
+        }
+        const origChunk = a.slice(startA, i).join(' ');
+        const corrChunk = b.slice(startB, j).join(' ');
+        if (origChunk || corrChunk) {
+          // Include 1 context word on the left when one side is empty (e.g. inserted comma/word)
+          if (!origChunk && startA > 0) {
+            pairs.push({
+              original: a[startA - 1],
+              suggested: `${a[startA - 1]} ${corrChunk}`.trim(),
+              status: 'pending'
+            });
+          } else if (origChunk && !corrChunk && startA > 0) {
+            pairs.push({
+              original: `${a[startA - 1]} ${origChunk}`.trim(),
+              suggested: a[startA - 1],
+              status: 'pending'
+            });
+          } else if (origChunk !== corrChunk) {
+            pairs.push({ original: origChunk, suggested: corrChunk, status: 'pending' });
+          }
+        }
+      }
+      return pairs;
+    }
+
+    function applyAcceptedSpellChanges(baseText, items) {
+      let out = baseText;
+      items.forEach((item) => {
+        if (item.status !== 'accepted') return;
+        const escaped = escapeRegExp(item.original);
+        const exactWordRe = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'u');
+        if (exactWordRe.test(out)) {
+          out = out.replace(exactWordRe, item.suggested);
+          return;
+        }
+        const exactRe = new RegExp(escaped);
+        if (exactRe.test(out)) {
+          out = out.replace(exactRe, item.suggested);
+          return;
+        }
+        const ciWordRe = new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu');
+        if (ciWordRe.test(out)) {
+          out = out.replace(ciWordRe, item.suggested);
+          return;
+        }
+        const ciRe = new RegExp(escaped, 'i');
+        if (ciRe.test(out)) {
+          out = out.replace(ciRe, item.suggested);
+        }
+      });
+      return out;
+    }
+
+    function renderSpellStep() {
+      const total = spellItems.length;
+      const acceptedCount = spellItems.filter((it) => it.status === 'accepted').length;
+      const badge = $('spellProgressBadge');
+      const countEl = $('spellAcceptedCount');
+      const card = $('spellCurrentCard');
+      const stepActions = $('spellStepActions');
+      const applyBtn = $('btnSpellApply');
+
+      $('spellCorrectedText').textContent = applyAcceptedSpellChanges(spellBaseText, spellItems);
+      applyBtn.textContent = `Guardar cambios (${acceptedCount})`;
+      applyBtn.disabled = acceptedCount === 0;
+
+      if (total === 0) {
+        badge.textContent = 'Sin sugerencias';
+        countEl.textContent = '';
+        stepActions.classList.add('hidden');
+        card.innerHTML = '<p class="text-sm text-[#4A351D]">No se detectaron mejoras pendientes de ortografía, puntuación, gramática ni términos vitivinícolas.</p>';
+        return;
+      }
+
+      countEl.textContent = `${acceptedCount} aceptada${acceptedCount === 1 ? '' : 's'} de ${total}`;
+
+      if (spellIndex >= total) {
+        badge.textContent = 'Revisión completa';
+        stepActions.classList.remove('hidden');
+        $('btnSpellPrev').disabled = false;
+        $('btnSpellSkip').classList.add('hidden');
+        $('btnSpellAccept').classList.add('hidden');
+        card.innerHTML = `<p class="text-sm sm:text-base text-[#241619] leading-relaxed">Ya revisaste todas las sugerencias (${total}). ${acceptedCount > 0 ? `Toca <strong>Guardar cambios (${acceptedCount})</strong> para aplicar las que elegiste.` : 'No aceptaste ningún cambio, así que tu texto original se conserva igual.'}</p>`;
+        return;
+      }
+
+      const item = spellItems[spellIndex];
+      const statusPill = item.status === 'accepted'
+        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EE] text-[#1D5C43]">Aceptada</span>'
+        : item.status === 'skipped'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE7D8] text-[#6D4715]">Omitida</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBF4E4] text-[#8A5A10]">Pendiente</span>';
+
+      badge.textContent = `Corrección ${spellIndex + 1} de ${total}`;
+      stepActions.classList.remove('hidden');
+      $('btnSpellPrev').disabled = spellIndex === 0;
+      $('btnSpellSkip').classList.remove('hidden');
+      $('btnSpellAccept').classList.remove('hidden');
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#7A6656]">¿Aplicar este cambio?</span>
+          ${statusPill}
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-sm sm:text-base">
+          <span class="px-3 py-1.5 rounded-lg bg-[#FDECEC] text-[#8E1B1B] line-through">${escapeHtml(item.original)}</span>
+          <span class="text-[#7A5316] font-bold text-lg leading-none hidden sm:inline">→</span>
+          <span class="px-3 py-1.5 rounded-lg bg-[#E6F4EE] text-[#1D5C43] font-semibold">${escapeHtml(item.suggested)}</span>
+        </div>
+      `;
+    }
+
+    $('btnSpellPrev').addEventListener('click', () => {
+      if (spellIndex > 0) {
+        spellIndex -= 1;
+        renderSpellStep();
+      }
+    });
+
+    $('btnSpellSkip').addEventListener('click', () => {
+      if (spellIndex < spellItems.length) {
+        spellItems[spellIndex].status = 'skipped';
+        spellIndex += 1;
+        renderSpellStep();
+      }
+    });
+
+    $('btnSpellAccept').addEventListener('click', () => {
+      if (spellIndex < spellItems.length) {
+        spellItems[spellIndex].status = 'accepted';
+        spellIndex += 1;
+        renderSpellStep();
+      }
+    });
+
+    $('btnSpellClose').addEventListener('click', closeSpellModal);
+    $('btnSpellCancel').addEventListener('click', closeSpellModal);
+    $('spellModal').addEventListener('click', (e) => {
+      if (e.target === $('spellModal')) closeSpellModal();
+    });
+
+    $('btnSpellApply').addEventListener('click', () => {
+      const acceptedCount = spellItems.filter((it) => it.status === 'accepted').length;
+      if (!acceptedCount) {
+        closeSpellModal();
+        return;
+      }
+      const ta = $('writtenAnswer');
+      ta.value = applyAcceptedSpellChanges(spellBaseText, spellItems).trim();
+      ta.dispatchEvent(new Event('input'));
+      closeSpellModal();
+      showToast(acceptedCount === 1 ? '1 corrección aplicada' : `${acceptedCount} correcciones aplicadas`);
+    });
+
+    $('btnSpellcheck').addEventListener('click', async () => {
+      stopDictation();
+      const rawText = $('writtenAnswer').value.trim();
+      if (rawText.length < 5) {
+        showToast('Escribe o dicta tu respuesta antes de revisar la redacción.');
+        return;
+      }
+
+      const btn = $('btnSpellcheck');
+      const btnText = $('btnSpellcheckText');
+      const status = $('gradingStatus');
+      btn.disabled = true;
+      btnText.textContent = 'Revisando...';
+      status.textContent = 'Revisando ortografía, puntuación, gramática y términos...';
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pregunta: 'Revisa y mejora puntuación, ortografía, tildes, gramática, concordancia (género, número, tiempos verbales y preposiciones), cohesión básica de las oraciones y nombres propios vitivinícolas (cepas, regiones, denominaciones, apelaciones, bodegas y términos técnicos de cata). No cambies las ideas del estudiante ni agregues información técnica sobre el vino.',
+            respuesta: rawText,
+            rubrica: 'MODO CORRECTOR DE REDACCIÓN (NO evalúes contenido técnico del vino ni asignes nivel): Debes revisar y proponer cambios para: (a) PUNTUACIÓN (comas faltantes o sobrantes, punto final y puntos seguidos, punto y coma, dos puntos, signos de apertura ¿ ¡, mayúsculas tras punto o al inicio), (b) ORTOGRAFÍA y tildes, (c) GRAMÁTICA y concordancia (género, número, verbos, preposiciones), (d) COHESIÓN del párrafo y (e) NOMBRES PROPIOS Y TÉRMINOS VITIVINÍCOLAS (cepas, regiones, apelaciones, bodegas). 1) En "faltantes", devuelve CADA mejora (incluidas las de puntuación) como un elemento separado con este formato exacto: "fragmento original => fragmento corregido" (ejemplos: "fresco equilibrado y largo => fresco, equilibrado y largo", "es un vino seco => Es un vino seco.", "malvec => Malbec", "que estilo esperas => ¿qué estilo esperas?"). Incluye al menos 1 palabra de contexto alrededor de comas/puntos para que se vea claro dónde va el signo. 2) En "feedback", devuelve ÚNICAMENTE el texto mejorado completo con toda la puntuación, ortografía, gramática y términos ya aplicados (sin saludos, explicaciones ni comillas envolventes). 3) Deja "aciertos" vacío.'
+          })
+        });
+
+        if (!res.ok) throw new Error('Error de servidor');
+        const data = await res.json();
+        spellBaseText = rawText;
+        const correctedFull = (typeof data.feedback === 'string' && data.feedback.trim()) ? data.feedback.trim() : rawText;
+
+        const rawChanges = Array.isArray(data.faltantes)
+          ? data.faltantes
+          : (typeof data.faltantes === 'string' && data.faltantes.trim() ? data.faltantes.split(/\n+/) : []);
+
+        let parsed = rawChanges.map(parseSpellPair).filter(Boolean);
+        // Always compare against correctedFull to capture any punctuation/capitalization/grammar changes missing from faltantes
+        if (correctedFull !== rawText) {
+          if (!parsed.length) {
+            parsed = buildDiffPairs(rawText, correctedFull);
+          } else {
+            const simulated = applyAcceptedSpellChanges(
+              rawText,
+              parsed.map((it) => ({ ...it, status: 'accepted' }))
+            );
+            if (simulated.trim() !== correctedFull.trim()) {
+              const extraPairs = buildDiffPairs(simulated, correctedFull);
+              extraPairs.forEach((ep) => {
+                const dup = parsed.some((p) => p.original === ep.original && p.suggested === ep.suggested);
+                if (!dup) parsed.push(ep);
+              });
+            }
+          }
+        }
+
+        spellItems = parsed;
+        spellIndex = 0;
+
+        status.textContent = '';
+        renderSpellStep();
+        openSpellModal();
+      } catch (err) {
+        status.textContent = '';
+        showToast('No pudimos revisar la redacción en este momento. Intenta nuevamente.');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Revisar redacción';
+      }
+    });
+
+    /* ================= FICHA TÉCNICA (desde datos_reales) ================= */
+    function parseTechSheetEntries(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return [];
+      // Soporta formato "Campo: valor | Campo: valor" o "Campo: valor, Campo: valor"
+      const parts = text.includes('|')
+        ? text.split('|')
+        : text.split(/,\s*(?=[A-ZÁÉÍÓÚÑ][^:,]{1,42}:)/);
+      return parts.map((p) => p.trim()).filter(Boolean).map((segment) => {
+        const colonIdx = segment.indexOf(':');
+        if (colonIdx > 0 && colonIdx <= 48) {
+          return {
+            label: segment.slice(0, colonIdx).trim(),
+            value: segment.slice(colonIdx + 1).trim()
+          };
+        }
+        return { label: '', value: segment };
+      });
+    }
+
+    function openTechSheetModal(item) {
+      const body = $('techSheetBody');
+      $('techSheetTitle').textContent = `Ficha técnica · Análisis ${state.currentCaseIndex + 1}`;
+      const raw = (item && item.datosReales ? String(item.datosReales) : '').trim();
+
+      if (!raw || raw.toUpperCase().startsWith('COMPLETAR:')) {
+        body.innerHTML = '<div class="rounded-xl border border-[#DFCAA1] bg-[#FBF4E4] p-4 text-sm sm:text-base text-[#4A351D]">La ficha técnica de esta etiqueta todavía está en preparación.</div>';
+      } else {
+        const entries = parseTechSheetEntries(raw);
+        if (!entries.length) {
+          body.innerHTML = `<div class="rounded-xl border border-[#CBB692]/70 bg-white p-4 text-sm sm:text-base text-[#241619] leading-relaxed">${escapeHtml(raw)}</div>`;
+        } else {
+          body.innerHTML = entries.map((e) => e.label
+            ? `<div class="rounded-xl border border-[#CBB692]/55 bg-white px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+                 <span class="text-xs font-bold uppercase tracking-[0.12em] text-[#4D1123] sm:w-48 shrink-0">${escapeHtml(e.label)}</span>
+                 <span class="text-sm sm:text-[15px] text-[#241619] leading-relaxed flex-1">${escapeHtml(e.value)}</span>
+               </div>`
+            : `<div class="rounded-xl border border-[#CBB692]/55 bg-white px-4 py-3 text-sm sm:text-[15px] text-[#241619] leading-relaxed shadow-sm">${escapeHtml(e.value)}</div>`
+          ).join('');
+        }
+      }
+
+      $('techSheetModal').classList.remove('hidden');
+    }
+
+    function closeTechSheetModal() {
+      $('techSheetModal').classList.add('hidden');
+    }
+
+    $('btnTechSheetClose').addEventListener('click', closeTechSheetModal);
+    $('btnTechSheetOk').addEventListener('click', closeTechSheetModal);
+    $('techSheetModal').addEventListener('click', (e) => {
+      if (e.target === $('techSheetModal')) closeTechSheetModal();
+    });
+
+    /* ================= INIT ================= */
+    if (CSV_URL) {
+      loadCsvFromUrl(CSV_URL);
+    }
+    renderLevelSelector();
+    renderRubricModal();
+    loadLabelImage();
+    renderEscrita();
+  </script>
+</body>
+</html>
